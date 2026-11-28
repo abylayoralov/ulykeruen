@@ -247,6 +247,7 @@ const I18N = {
     draw2: 'Уақыт бітті, тең. 2-партия басталады', draw10: 'Тағы тең. 10 минут беріледі', draw50: 'Тағы тең. 50 жүріс беріледі',
     byCount: s => `Фигуралар саналды. Жеңімпаз: ${s}`, evenEnd: 'Фигуралар саналды: тең нәтиже',
     longOver: n => `${n}: алыс жүріс лимиті бітті, енді тек бір қадамнан жүреді`,
+    repeat: 'Бұл жағдай 3 рет қайталанды — басқа жүріс жасаңыз', stuck: 'Тұйық: жүріс қалмады, фигуралар саналады',
     newGame: 'Жаңа ойын', sure: 'Нақты ма? Тағы басыңыз', undo: 'Жүрісті қайтару', intro: '▶ Кіріспе', sound: '🔊 Дыбыс', noSound: '🔇 Дыбыссыз',
     view: 'Көрініс', top: 'Жоғарыдан', online: 'Желіде ойнау', bot: 'Компьютермен ойнау', moves: 'Жүрістер', rules: 'Ереже',
     tableNo: 'Үстел нөмірі', sit: 'Үстелге отыру', leave: 'Үстелден шығу', createTable: 'Үстел ашу', join: 'Қосылу',
@@ -259,7 +260,8 @@ const I18N = {
       <li><b>Аруана, бактриан, дромедар, нар</b> — сызық бойымен бір қадамнан.</li>
       <li>Тек бос қалаға жүруге болады, фигуралар бір-бірін ұрмайды және үстінен секірмейді.</li>
       <li><b>Кім бастайды</b> — асық атылады: Алшы, Тәйкі, Бүк, Шік, Омпы, Сомпы.</li>
-      <li><b>Уақыт</b> — партияға 45 минут. Тең болса — екінші партия; тағы тең болса — 10 минут; одан кейін 50 жүріс; соңында фигуралар саналады, жеңіске кім жақын болса — сол жеңімпаз.</li>`,
+      <li><b>Уақыт</b> — партияға 45 минут. Тең болса — екінші партия; тағы тең болса — 10 минут; одан кейін 50 жүріс; соңында фигуралар саналады, жеңіске кім жақын болса — сол жеңімпаз.</li>
+      <li><b>Тұйық</b> — фигураларды алға-артқа қуалап, бір жағдайды 3 реттен артық қайталауға болмайды. Жүретін жүріс қалмаса, фигуралар саналады: жеңіске кім жақын болса — сол жеңімпаз.</li>`,
     note: 'Фигураны басыңыз — ол бара алатын қалалар жарықталады. Тақтаны айналдыруға және жақындатуға болады. Кім бастайтынын асық шешеді; асық атылмаса, Ақтар бастайды.',
     turnN: (n, s) => `${n}-жүріс · кезек: ${s}`, won: s => `Жеңіс: ${s}! Керуен жиналды.`,
     longLeft: (q, k) => `алыс жүріс: қарауыл ${q}/3, кеме ${k}/1`, longMove: ' (алыс жүріс)',
@@ -292,6 +294,7 @@ const I18N = {
     draw2: 'Время вышло, ничья. Начинается 2-я партия', draw10: 'Снова ничья. Даётся 10 минут', draw50: 'Снова ничья. Даётся 50 ходов',
     byCount: s => `Фигуры посчитаны. Победитель: ${s}`, evenEnd: 'Фигуры посчитаны: ничья',
     longOver: n => `${n}: лимит дальних ходов исчерпан, теперь только по одному шагу`,
+    repeat: 'Эта позиция уже была 3 раза — сделайте другой ход', stuck: 'Тупик: ходов не осталось, фигуры считаются',
     newGame: 'Новая партия', sure: 'Точно? Ещё раз', undo: 'Отменить ход', intro: '▶ Заставка', sound: '🔊 Звуки', noSound: '🔇 Без звуков',
     view: 'Вид', top: 'Сверху', online: 'Игра по сети', bot: 'Против компьютера', moves: 'Ходы', rules: 'Правила',
     tableNo: 'Номер стола', sit: 'Сесть за стол', leave: 'Выйти из-за стола', createTable: 'Создать стол', join: 'Подключиться',
@@ -304,7 +307,8 @@ const I18N = {
       <li><b>Аруана, бактриан, дромедар, нар</b> — по одному шагу вдоль линии.</li>
       <li>Ходить можно только на свободный город; фигуры не бьют друг друга и не перепрыгивают.</li>
       <li><b>Кто начинает</b> — бросают асык: Алшы, Тәйкі, Бүк, Шік, Омпы, Сомпы.</li>
-      <li><b>Время</b> — 45 минут на партию. При ничьей — вторая партия; снова ничья — 10 минут; затем 50 ходов; в конце считают фигуры, побеждает тот, кто ближе к победе.</li>`,
+      <li><b>Время</b> — 45 минут на партию. При ничьей — вторая партия; снова ничья — 10 минут; затем 50 ходов; в конце считают фигуры, побеждает тот, кто ближе к победе.</li>
+      <li><b>Тупик</b> — гонять фигуры туда-обратно нельзя: одна и та же позиция может повториться не больше 3 раз. Если ходов не осталось, считают фигуры: побеждает тот, кто ближе к победе.</li>`,
     note: 'Нажмите фигуру — подсветятся города, куда она может пойти. Доску можно вращать и приближать. Кто начинает, решает асык; если его не бросать, начинают белые.',
     turnN: (n, s) => `Ход ${n} · ходят ${s}`, won: s => `Победа: ${s}! Караван собран.`,
     longLeft: (q, k) => `дальних ходов: қарауыл ${q}/3, кеме ${k}/1`, longMove: ' (дальний ход)',
@@ -1388,6 +1392,15 @@ const LONG = { 0: Infinity, 3: 3, 6: 1 };
 let pieces = [], objs = {}, history = [], log = [], selected = null, tweens = [];
 let turn = 'w', used = { b: { 3: 0, 6: 0 }, w: { 3: 0, 6: 0 } }, winner = null, winLine = null;
 let asyk = null, clock = null;      // the throw that decided who starts; the tournament clock
+// Repetition: shuffling figures back and forth would never end the game, so one position may occur at most 3 times.
+// A position is every figure's city in piece order plus the side to move; reps counts how often each one occurred.
+const REP = 3;
+let reps = {};
+const posKey = (cells, t) => String.fromCharCode(...cells.map(i => 65 + i)) + t;
+const keyNow = () => posKey(pieces.map(p => IX(p.cell)), turn);
+const keyAfter = (p, cell) => posKey(pieces.map(q => IX(q === p ? cell : q.cell)), turn === 'w' ? 'b' : 'w');
+const repeats = (p, cell) => (reps[keyAfter(p, cell)] || 0) >= REP;
+const stuck = s => pieces.every(p => p.s !== s || [...movesOf(p).keys()].every(c => repeats(p, c)));
 const STORE = 'uly-keruen-3d-v2';
 const EDGE = new Set(EDGES.map(([a, b]) => a + '|' + b).concat(EDGES.map(([a, b]) => b + '|' + a)));
 const hasEdge = (a, b) => EDGE.has(a + '|' + b);
@@ -1659,21 +1672,22 @@ function tweenTo(o, to) {
   const from = o.position.clone(), lift = Math.min(1, from.distanceTo(to) * 0.25) + 0.25;
   tweens.push({ o, from, to: to.clone(), t0: performance.now(), dur: 450, lift });
 }
-const snapshot = () => JSON.stringify({ pieces, turn, used, winner, log, asyk, clock });
-function restore(s) { const d = JSON.parse(s); pieces = d.pieces; turn = d.turn; used = d.used; winner = d.winner; log = d.log; asyk = d.asyk || null; clock = d.clock || null; }
+const snapshot = () => JSON.stringify({ pieces, turn, used, winner, log, asyk, clock, reps });
+function restore(s) { const d = JSON.parse(s); pieces = d.pieces; turn = d.turn; used = d.used; winner = d.winner; log = d.log; asyk = d.asyk || null; clock = d.clock || null; reps = d.reps || {}; }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ state: snapshot(), history })); } catch (e) {} }
 function load() {
   try { const d = JSON.parse(localStorage.getItem(STORE)); if (d && d.state) { restore(d.state); history = d.history || []; return true; } } catch (e) {}
   return false;
 }
 function newGame() {
-  pieces = startPieces(); history = []; log = []; turn = 'w'; used = { b: { 3: 0, 6: 0 }, w: { 3: 0, 6: 0 } }; winner = null; asyk = null; clock = null;
+  pieces = startPieces(); history = []; log = []; turn = 'w'; used = { b: { 3: 0, 6: 0 }, w: { 3: 0, 6: 0 } }; winner = null; asyk = null; clock = null; reps = { [keyNow()]: 1 };
   select(null); placeAll(true); save(); ui();
 }
 
-let legal = new Map();
+let legal = new Map(), repBlocked = new Set();
 function select(p) {
-  selected = p; legal = p ? movesOf(p) : new Map();
+  selected = p; legal = p ? movesOf(p) : new Map(); repBlocked = new Set();
+  for (const c of [...legal.keys()]) if (repeats(p, c)) { legal.delete(c); repBlocked.add(c); }
   if (!p) { selRing.visible = false; showHints([]); return; }
   selRing.visible = true; selRing.position.copy(pos(p.cell)); selRing.position.y = TOP + 0.05; sfx('select'); pickSound(objs[p.id]);
   showHints([...legal.keys()]);
@@ -1682,7 +1696,7 @@ function select(p) {
 function move(p, cell) {
   if (net.code && mySide() !== p.s) return;
   const from = p.cell;
-  if (!legal.has(cell)) { sfx('deny'); flash(T('cantGo', TYPES[p.t].name)); return; }
+  if (!legal.has(cell)) { sfx('deny'); flash(repBlocked.has(cell) ? T('repeat') : T('cantGo', TYPES[p.t].name), repBlocked.has(cell) ? 3000 : 1400); return; }
   history.push(snapshot());
   const long = !hasEdge(p.cell, cell) || legal.get(cell) > 1;
   if (long && LONG[p.t] !== Infinity) used[p.s][p.t]++;
@@ -1694,10 +1708,12 @@ function move(p, cell) {
   const line = caravanLine(p.s);
   if (line) { winner = p.s; log.push(T('caravan', SIDE[p.s], T(line.name))); setTimeout(() => startVictory(p.s, line), 1000 + 900 * d); }
   else turn = turn === 'w' ? 'b' : 'w';
+  if (!winner) { const key = keyNow(); reps[key] = (reps[key] || 0) + 1; }
   select(null); walkPath(objs[p.id], path, homeYaw(p.s)); startSound(objs[p.id]);
   if (net.code) pushMove(p.id, from, cell); else save();
   ui();
   if (long && LONG[p.t] !== Infinity && longLeft(p) <= 0 && !winner) flash(T('longOver', TYPES[p.t].name), 3000);
+  if (!winner && stuck(turn)) { endStuck(); return; }
   if (BOT.on) scheduleBot();
 }
 function undo() {
@@ -1709,7 +1725,7 @@ function undo() {
 const statusEl = document.getElementById('status'), logEl = document.getElementById('log');
 function flash(text, ms = 1400) { statusEl.textContent = text; clearTimeout(flash.t); flash.t = setTimeout(ui, ms); }
 function ui() {
-  statusEl.textContent = winner ? (clock && clock.stage === 4 ? T('byCount', SIDE[winner]) : T('won', SIDE[winner])) : T('turnN', Math.floor(log.length / 2) + 1, SIDE[turn]);
+  statusEl.textContent = clock && clock.stage === 5 ? T('evenEnd') : winner ? (clock && clock.stage === 4 ? T('byCount', SIDE[winner]) : T('won', SIDE[winner])) : T('turnN', Math.floor(log.length / 2) + 1, SIDE[turn]);
   statusEl.style.color = winner ? 'var(--accent)' : '';
   document.getElementById('counts').innerHTML = ['w', 'b'].map(s =>
     `<div><b>${SIDE[s]}</b> — ${T('longLeft', 3 - used[s][3], 1 - used[s][6])}</div>`).join('') + (asyk ? `<div>${asykText()}</div>` : '');
@@ -1795,7 +1811,7 @@ asykBtn.onclick = throwAsyk;
 const clockEl = document.getElementById('clock');
 const MIN = 60000;
 function clockTick() {
-  if (!clock || winner) { clockEl.hidden = true; return; }
+  if (!clock || winner || clock.stage === 5) { clockEl.hidden = true; return; }
   clockEl.hidden = false;
   if (clock.stage === 3) {
     const left = 50 - (log.length - clock.at);
@@ -1815,10 +1831,11 @@ function nextStage() {
   else { clock = { stage: 3, at: log.length }; asykNote(T('draw50'), 4000); }
   save(); ui();
 }
+function endStuck() { asykNote(T('stuck'), 2500); setTimeout(closestWins, 2600); }
 function closestWins() {
   const st = botState(), cw = caravanCost(st, 'w'), cb = caravanCost(st, 'b');
   select(null);
-  if (cw === cb) { clock = null; asykNote(T('evenEnd'), 5000); winner = null; }
+  if (cw === cb) { clock = { stage: 5 }; asykNote(T('evenEnd'), 5000); winner = null; }
   else { winner = cw < cb ? 'w' : 'b'; clock = { stage: 4 }; asykNote(T('byCount', SIDE[winner]), 6000); }
   save(); ui();
 }
@@ -1868,7 +1885,7 @@ function pick(e) {
   return o.userData.pid ? { piece: pieces.find(p => p.id === o.userData.pid) } : { cell: o.userData.cell };
 }
 function clickPiece(p) {
-  if (winner || asykA) return;
+  if (winner || asykA || (clock && clock.stage === 5)) return;
   if (BOT.on) {
     if (p.s === BOT.side) { if (!selected || selected.s === BOT.side) flash(T('botPiece')); else flash(T('busy')); return; }
     if (turn === BOT.side) { flash(T('thinking')); return; }
@@ -2231,6 +2248,7 @@ function applyRemote(d) {
       for (let i = 1; i <= n; i++) path.push(pos(k(r1 + Math.sign(r2 - r1) * i, c1 + Math.sign(c2 - c1) * i)).setY(TOP + 0.04));
       walkPath(o, path, homeYaw(m.id[0])); startSound(o);
       if (winner) { const L = caravanLine(winner); if (L) setTimeout(() => startVictory(winner, L), 1000 + 900 * n); }
+      if (!winner && stuck(turn)) { ui(); endStuck(); return; }
       if (LONG[p.t] < Infinity && used[p.s][p.t] !== before && longLeft(p) <= 0) { ui(); flash(T('longOver', TYPES[p.t].name), 3000); return; }
     }
   } else if (!(m && m.by === net.me && prev === d.rev - 1)) {  // a jump (joining, new game): place everything
@@ -2484,10 +2502,13 @@ function chooseBotMove() {
   const depth = BOT.level === 1 ? 1 : BOT.level === 2 ? 2 : 3, beam = BOT.level === 3 ? 9 : 14;
   const results = moves.map(m => {
     const u = doMove(st, m);
-    const v = hasCaravan(st, s) ? WIN : depth > 1 ? -negamax(st, depth - 1, -Infinity, Infinity, 1, beam) : -evalFor(st, foe);
+    const seen = reps[posKey(st.cell, st.turn)] || 0;       // never a 4th repetition, and steer away from shuffling
+    if (seen >= REP && !hasCaravan(st, s)) { undoMove(st, u); return null; }
+    const v = -1.5 * seen + (hasCaravan(st, s) ? WIN : depth > 1 ? -negamax(st, depth - 1, -Infinity, Infinity, 1, beam) : -evalFor(st, foe));
     undoMove(st, u);
     return { m, v: v + Math.random() * (BOT.level === 1 ? 3 : 0.3) };
-  }).sort((a, b) => b.v - a.v);
+  }).filter(Boolean).sort((a, b) => b.v - a.v);
+  if (!results.length) return null;
   const pickFrom = BOT.level === 1 && Math.random() < 0.35 ? results.slice(0, Math.min(4, results.length)) : results.slice(0, 1);
   const r = pickFrom[Math.floor(Math.random() * pickFrom.length)];
   return { piece: pieces[r.m.i], cell: KEY(r.m.to) };
