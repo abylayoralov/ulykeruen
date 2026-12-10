@@ -1406,7 +1406,9 @@ const MATV = { b: new THREE.MeshPhysicalMaterial({ color: MAT.b.color, roughness
 // Ақ figures in their natural colours, Қоңыр darker, so the two sides read apart at a glance
 for (const [s, m] of Object.entries(MATV)) m.customProgramCacheKey = () => 'painted-' + s;
 for (const [s, m] of Object.entries(MATV)) m.onBeforeCompile = sh => {
-  const tone = s === 'w' ? 'vColor.rgb' : 'vColor.rgb * vec3(0.62, 0.55, 0.5)';
+  // half the paint's colour kept, the rest pulled to the side's own tone: ivory for Ақ, dark bronze for Қоңыр
+  const grey = 'mix(vColor.rgb, vec3(dot(vColor.rgb, vec3(0.3, 0.59, 0.11))), 0.5)';
+  const tone = s === 'w' ? `mix(${grey}, vec3(1.0, 0.95, 0.85), 0.42)` : `${grey} * vec3(0.62, 0.4, 0.26)`;
   sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
     `#if defined( USE_COLOR_ALPHA )\n diffuseColor.rgb = mix(diffuseColor.rgb, ${tone}, vColor.a);\n#elif defined( USE_COLOR )\n diffuseColor.rgb *= vColor;\n#endif`);
 };
@@ -2060,12 +2062,13 @@ let showNames = true;
 try { showNames = localStorage.getItem('uly-keruen-names') !== '0'; } catch (e) {}
 // names are drawn on top of the finished frame, so the glow and shading passes do not smear them
 const labelScene = new THREE.Scene();
-function nameSprite(name) {
+function nameSprite(name, side) {
   const c = document.createElement('canvas'); c.width = 400; c.height = 90;
   const g = c.getContext('2d'); g.font = '700 50px "PT Serif", Georgia, serif';
   const w = Math.min(392, g.measureText(name).width + 44);
-  g.fillStyle = 'rgba(24,14,6,.84)'; g.beginPath(); g.roundRect((400 - w) / 2, 6, w, 78, 22); g.fill();
-  g.fillStyle = '#ffe9c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, 200, 48, 370);
+  // label in the side's colour: light for Ақ, dark for Қоңыр
+  g.fillStyle = side === 'w' ? 'rgba(252,246,232,.94)' : 'rgba(46,22,8,.9)'; g.beginPath(); g.roundRect((400 - w) / 2, 6, w, 78, 22); g.fill();
+  g.fillStyle = side === 'w' ? '#2b1a0c' : '#ffe9c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, 200, 48, 370);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true, toneMapped: false }));
   s.scale.set(0.96, 0.216, 1); s.renderOrder = 5; s.material.depthWrite = false;
@@ -2764,7 +2767,7 @@ function startBotGame() {
   buildDiscs();
   await loadFigures();
   if (!load()) pieces = startPieces();
-  for (const p of pieces) { const o = makePiece(p.s, p.t); o.userData.pid = p.id; scene.add(o); objs[p.id] = o; labelScene.add(labels[p.id] = nameSprite(TYPES[p.t].name)); }
+  for (const p of pieces) { const o = makePiece(p.s, p.t); o.userData.pid = p.id; scene.add(o); objs[p.id] = o; labelScene.add(labels[p.id] = nameSprite(TYPES[p.t].name, p.s)); }
   placeAll(false);
   addBazaarLife();
   // a narrow (portrait) screen needs the camera further back to fit the board
