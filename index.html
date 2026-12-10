@@ -1383,7 +1383,7 @@ function ship(m) {
 }
 const homeYaw = s => s === 'b' ? Math.PI / 2 : -Math.PI / 2;
 // Sculpted figures (tools/sculpt.py → figures/*.glb): body + legs on hip pivots. The procedural builders above stay as a fallback.
-const ASSET_V = '20261023b';          // bump when figure models change, so browsers fetch the new ones
+const ASSET_V = '20261211b';          // bump when figure models change, so browsers fetch the new ones
 const FIG = {};
 async function loadFigures() {
   try {
@@ -1399,8 +1399,17 @@ async function loadFigures() {
     }));
   } catch (e) { console.warn('sculpted figures not loaded, using simple ones', e); }
 }
-const MATV = { b: MAT.b.clone(), w: MAT.w.clone() };
-MATV.b.vertexColors = MATV.w.vertexColors = true;
+// Figures painted by the image model (tools/paint): colour per vertex; alpha 0 marks the author's own stand,
+// which keeps the side colour so Ақ and Қоңыр stay easy to tell apart.
+const MATV = { b: new THREE.MeshPhysicalMaterial({ color: MAT.b.color, roughness: 0.78, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xfff0dd, vertexColors: true }),
+               w: new THREE.MeshPhysicalMaterial({ color: MAT.w.color, roughness: 0.78, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xfff0dd, vertexColors: true }) };
+// Ақ figures in their natural colours, Қоңыр darker, so the two sides read apart at a glance
+for (const [s, m] of Object.entries(MATV)) m.customProgramCacheKey = () => 'painted-' + s;
+for (const [s, m] of Object.entries(MATV)) m.onBeforeCompile = sh => {
+  const tone = s === 'w' ? 'vColor.rgb' : 'vColor.rgb * vec3(0.62, 0.55, 0.5)';
+  sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
+    `#if defined( USE_COLOR_ALPHA )\n diffuseColor.rgb = mix(diffuseColor.rgb, ${tone}, vColor.a);\n#elif defined( USE_COLOR )\n diffuseColor.rgb *= vColor;\n#endif`);
+};
 function sculpted(T, m, mvOverride) {
   const F = FIG[T.file]; if (!F) return null;
   const mv = mvOverride || MATV[m === MAT.b ? 'b' : 'w'];
