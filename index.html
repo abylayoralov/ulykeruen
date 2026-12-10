@@ -208,6 +208,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 
 // ---------- Board data (from the photos of the real board) ----------
 const N = 7;
@@ -390,7 +391,7 @@ renderer.setSize(innerWidth, innerHeight, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.32;
+renderer.toneMappingExposure = 0.95;
 view.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -406,11 +407,11 @@ controls.minDistance = 5;
 controls.maxDistance = 22;
 controls.enablePan = false;
 
-const hemi = new THREE.HemisphereLight(0xe8eef8, 0x9a7a55, 1.25); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffe6c6, 2.3);
+const hemi = new THREE.HemisphereLight(0xe8eef8, 0x9a7a55, 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe6c6, 3.4);
 sun.position.set(-6, 11, -7);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(innerWidth > 700 ? 4096 : 2048, innerWidth > 700 ? 4096 : 2048);
 Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.02;
@@ -420,6 +421,17 @@ scene.add(sun);
 // Off by default on small screens; the menu switches it.
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, 1, 1);
+gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.1, samples: 16 });
+gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+gtao.blendIntensity = 0.9;
+composer.addPass(gtao);
+// the shading pass would treat see-through effects (dust, rings, arrows) as solid squares; it skips them
+{ const base = gtao.render.bind(gtao);
+  gtao.render = (...a) => {
+    const fx = [puffs, ripple, lastGroup, hintArrow, selRing, ...hintRings], vis = fx.map(o => o.visible);
+    fx.forEach(o => o.visible = false); base(...a); fx.forEach((o, i) => o.visible = vis[i]);
+  }; }
 // a stray NaN/Inf pixel would be smeared by the bloom into a black block; clean it first
 composer.addPass(new ShaderPass({
   uniforms: { tDiffuse: { value: null } },
@@ -435,6 +447,7 @@ composer.addPass(new ShaderPass({
 }));
 composer.addPass(new OutputPass());
 let fxOn = !matchMedia('(max-width: 700px)').matches;
+const perf = { n: 0, t: 0 };
 try { const v = localStorage.getItem('uly-keruen-fx'); if (v) fxOn = v === '1'; } catch (e) {}
 
 const TOP = 0.3;              // height of the playing surface
@@ -934,7 +947,7 @@ frameShape.holes.push(hole);
 const frameGeo = new THREE.ExtrudeGeometry(frameShape, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.09, bevelSegments: 5, curveSegments: 24 });
 frameGeo.rotateX(-Math.PI / 2);
 const frameUV = frameGeo.attributes.uv; for (let i = 0; i < frameUV.count; i++) frameUV.setXY(i, frameUV.getX(i) * 0.11, frameUV.getY(i) * 0.11);
-const frame = new THREE.Mesh(frameGeo, new THREE.MeshPhysicalMaterial({ map: lightWood, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5, envMapIntensity: 0.7 }));
+const frame = new THREE.Mesh(frameGeo, new THREE.MeshPhysicalMaterial({ map: lightWood, color: 0xa0663c, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5, envMapIntensity: 0.7 }));
 frame.position.y = 0.0; frame.castShadow = frame.receiveShadow = true; scene.add(frame);
 
 const panel = new THREE.Mesh(new THREE.BoxGeometry(2 * H, TOP, 2 * H),
@@ -956,11 +969,15 @@ for (const [a, b] of EDGES) {
 const discs = [];
 const discGeo = new THREE.CylinderGeometry(0.39, 0.39, 0.04, 64);
 const rimDark = new THREE.MeshStandardMaterial({ color: 0x141826, roughness: 0.5 });
-const rimGold = new THREE.MeshStandardMaterial({ color: 0xb98a22, roughness: 0.4, metalness: 0.2 });
+const rimGold = new THREE.MeshStandardMaterial({ color: 0xc9982e, roughness: 0.35, metalness: 0.7 });
 function buildDiscs() {
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const dark = (r + c) % 2 === 0;
-    const top = new THREE.MeshPhysicalMaterial({ map: discTexture(r, c), roughness: dark ? 0.62 : 0.72, clearcoat: dark ? 0.12 : 0.06, clearcoatRoughness: 0.6, envMapIntensity: dark ? 0.6 : 0.45 });
+    const map = discTexture(r, c);
+    const top = new THREE.MeshPhysicalMaterial(dark
+      ? { map, bumpMap: map, bumpScale: 1.4, roughness: 0.5, specularIntensity: 0.45, clearcoat: 0.15, clearcoatRoughness: 0.35, envMapIntensity: 0.3 }
+      : { map, bumpMap: map, bumpScale: 1.4, color: 0xfff0c8, metalness: 0.5, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 1.1 });
+    top.userData.envFixed = true;
     const m = new THREE.Mesh(discGeo, [dark ? rimDark : rimGold, top, dark ? rimDark : rimGold]);
     m.position.copy(pos(k(r, c))); m.position.y = TOP + 0.02;
     m.rotation.y = Math.PI / 2;   // so the text reads from the brown side
@@ -1138,8 +1155,8 @@ function animateLife(now, dt) {
 // Sculpted resin figures: bodies, necks and legs are lofted tubes with a varying cross-section,
 // so they read as one smooth carving rather than glued spheres.
 const MAT = {
-  b: new THREE.MeshPhysicalMaterial({ color: 0x5e2410, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.3, sheen: 0.6, sheenColor: 0xd9824a }),
-  w: new THREE.MeshPhysicalMaterial({ color: 0xb8a684, roughness: 0.58, clearcoat: 0.15, clearcoatRoughness: 0.5, sheen: 0.15, sheenColor: 0xfff4e0 }),
+  b: new THREE.MeshPhysicalMaterial({ color: 0x62290f, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.18, envMapIntensity: 0.35 }),
+  w: new THREE.MeshPhysicalMaterial({ color: 0xe9dcc0, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 0.2, sheenColor: 0xffffff, envMapIntensity: 0.45 }),
 };
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 function mesh(g, geo, m, x = 0, y = 0, z = 0) {
@@ -1614,6 +1631,7 @@ function sfx(name, ...args) {
 // called from the walk cycle on every footfall
 function footfall(o) {
   const u = o.userData, pan = o.position.x / 4, v = intro ? 0.35 : 1;
+  if (u.pid !== undefined && !intro && !victory) dustAt(o, u.kind === 'ship' ? 2 : 3, u.kind === 'ship' ? 0.3 : 0.24);
   if (u.kind === 'ship') { if (u.stepN % 3 === 0) sfx('water', pan, v); if (!intro && u.stepN % 5 === 2) sfx('creak', pan); }
   else if (u.kind === 'horse') sfx('hoof', pan, v);
   else sfx('camelStep', pan, v);
@@ -1654,7 +1672,7 @@ function runSeq(o, now) {
     o.position.y += (TOP + 0.04 - o.position.y) * 0.2;
     u.walking = Math.abs(angDiff(s.fromYaw, s.yaw)) > 0.2 ? 0.4 : 0;
   } else { o.position.lerpVectors(s.fromPos, s.to, t); u.walking = 1; }
-  if (t === 1) { q.shift(); if (!q.length) u.walking = 0; }
+  if (t === 1) { q.shift(); if (s.type === 'walk' && u.pid !== undefined && !intro && !victory && !q.some(x => x.type === 'walk')) arrive(o); if (!q.length) u.walking = 0; }
   return true;
 }
 // Legs swing on their hip pivots. Camels pace (both left legs together), the horse trots (diagonal pairs);
@@ -1935,10 +1953,81 @@ function updateRace() {
   raceEl.hidden = false;
 }
 
+// ---------- Reflections: the figures and gold reflect the bazaar around them, not a flat sky ----------
+const envRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+const envCam = new THREE.CubeCamera(0.3, 120, envRT); envCam.position.set(0, 2.2, 0);
+let envTex = null;
+function captureEnv() {
+  const hide = [...Object.values(objs), ...Object.values(labels), lastGroup, hintArrow, selRing, ...hintRings, puffs];
+  const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false);
+  envCam.update(renderer, scene);
+  hide.forEach((o, i) => o.visible = vis[i]);
+  const next = pmrem.fromCubemap(envRT.texture).texture;
+  scene.environment = next; if (envTex) envTex.dispose(); envTex = next;
+  // the bright sand all round would wash everything out; materials keep a modest share of it
+  scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) {
+    if (!m || m.userData.envFixed || !('envMapIntensity' in m) || m === MAT.b || m === MAT.w) continue;
+    m.userData.envFixed = true; m.envMapIntensity *= 0.45;
+  } });
+}
+
+// ---------- Dust: puffs under the feet while a figure walks, a burst and a golden ripple where it arrives ----------
+const puffTex = (() => { const [c, g] = canvas(64, 64); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.5, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const puffs = new THREE.Group(); scene.add(puffs);
+const puffPool = [...Array(70)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: 0xead3ac, transparent: true, depthWrite: false, opacity: 0 }));
+  s.visible = false; puffs.add(s); return s; });
+let puffI = 0;
+function puff(p, size, life, rise, vx = 0, vz = 0) {
+  const s = puffPool[puffI++ % puffPool.length];
+  s.position.copy(p); s.visible = true;
+  s.userData = { t0: performance.now(), size, life, rise, vx, vz, y0: p.y };
+  s.scale.setScalar(size * 0.4);
+}
+function dustAt(o, n, size) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, r = 0.26 + Math.random() * 0.14;
+    puff(o.position.clone().add(new THREE.Vector3(Math.cos(a) * r, 0.03, Math.sin(a) * r)).setY(TOP + 0.13), size * (0.7 + Math.random() * 0.6), 700 + Math.random() * 500, 0.12, Math.cos(a) * 0.12, Math.sin(a) * 0.12);
+  }
+}
+const ripple = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 64), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0, depthWrite: false }));
+ripple.rotation.x = -Math.PI / 2; ripple.visible = false; scene.add(ripple);
+function arrive(o) {
+  dustAt(o, 14, 0.5);
+  ripple.position.copy(o.position).setY(TOP + 0.065); ripple.visible = true; ripple.userData.t0 = performance.now();
+  const d = discs.find(m => m.userData.cell === pieces.find(p => objs[p.id] === o)?.cell);
+  if (d) { const top = d.material[1]; top.emissive.set(0xffb347); top.userData.glow = performance.now(); glowing.add(top); }
+}
+const glowing = new Set();
+function runPuffs(now) {
+  for (const s of puffPool) {
+    if (!s.visible) continue;
+    const u = s.userData, e = (now - u.t0) / u.life;
+    if (e >= 1) { s.visible = false; continue; }
+    const k = 1 - Math.pow(1 - e, 3);
+    s.scale.setScalar(u.size * (0.4 + 0.9 * k));
+    s.position.y = u.y0 + u.rise * k; s.position.x += u.vx * 0.016 * (1 - e); s.position.z += u.vz * 0.016 * (1 - e);
+    s.material.opacity = 0.9 * Math.sin(Math.PI * Math.min(1, e * 1.6)) * (1 - e * 0.6);
+  }
+  if (ripple.visible) {
+    const e = (now - ripple.userData.t0) / 900;
+    if (e >= 1) ripple.visible = false;
+    else { ripple.scale.setScalar(1 + e * 0.9); ripple.material.opacity = 0.95 * (1 - e) * (1 - e); }
+  }
+  for (const m of glowing) {
+    const e = (now - m.userData.glow) / 1400;
+    if (e >= 1) { m.emissiveIntensity = 0; m.emissive.set(0); glowing.delete(m); }
+    else m.emissiveIntensity = 0.35 * Math.sin(Math.PI * Math.min(1, e * 2.5)) * (1 - e);
+  }
+}
+
 // ---------- Figure names on the board ----------
 const labels = {}, labelDir = new THREE.Vector3();
 let showNames = true;
 try { showNames = localStorage.getItem('uly-keruen-names') !== '0'; } catch (e) {}
+// names are drawn on top of the finished frame, so the glow and shading passes do not smear them
+const labelScene = new THREE.Scene();
 function nameSprite(name) {
   const c = document.createElement('canvas'); c.width = 400; c.height = 90;
   const g = c.getContext('2d'); g.font = '700 50px "PT Serif", Georgia, serif';
@@ -1947,7 +2036,7 @@ function nameSprite(name) {
   g.fillStyle = '#ffe9c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, 200, 48, 370);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true, toneMapped: false }));
-  s.scale.set(1.16, 0.26, 1); s.renderOrder = 5;
+  s.scale.set(0.96, 0.216, 1); s.renderOrder = 5; s.material.depthWrite = false;
   return s;
 }
 function updateLabels() {
@@ -1959,7 +2048,7 @@ function updateLabels() {
   camera.getWorldDirection(labelDir); labelDir.y = 0; labelDir.normalize();
   for (const [id, s] of Object.entries(labels)) {
     s.visible = !hide && objs[id].visible;
-    if (s.visible) s.position.copy(objs[id].position).addScaledVector(labelDir, -0.36).setY(TOP + 0.1);
+    if (s.visible) s.position.copy(objs[id].position).addScaledVector(labelDir, -0.4).setY(TOP + 0.06);
   }
 }
 document.getElementById('b-names').onclick = () => {
@@ -2231,10 +2320,13 @@ function frame_(now) {
     }
     controls.update();
   }
-  runAsyk(now); updateLabels();
+  runAsyk(now); updateLabels(); runPuffs(now);
+  // a slow machine drops the contact shading after a few seconds of play rather than stutter
+  if (fxOn && gtao.enabled && !intro && !victory && ++perf.n > 30) { perf.t += dt; if (perf.n === 270 && perf.t / 240 > 1 / 28) gtao.enabled = false; }
   selRing.material.color.setHSL(0.45, 0.85, 0.5 + 0.12 * Math.sin(now / 250));
   animateWorld(now, dt);
   if (fxOn) composer.render(dt); else renderer.render(scene, camera);
+  renderer.autoClear = false; renderer.render(labelScene, camera); renderer.autoClear = true;
   requestAnimationFrame(frame_);
 }
 
@@ -2640,9 +2732,11 @@ function startBotGame() {
   buildDiscs();
   await loadFigures();
   if (!load()) pieces = startPieces();
-  for (const p of pieces) { const o = makePiece(p.s, p.t); o.userData.pid = p.id; scene.add(o); objs[p.id] = o; scene.add(labels[p.id] = nameSprite(TYPES[p.t].name)); }
+  for (const p of pieces) { const o = makePiece(p.s, p.t); o.userData.pid = p.id; scene.add(o); objs[p.id] = o; labelScene.add(labels[p.id] = nameSprite(TYPES[p.t].name)); }
   placeAll(false);
-  addBazaarLife();
+  captureEnv();
+  addBazaarLife().then(() => setTimeout(captureEnv, 500)).catch(() => {});
+  setTimeout(captureEnv, 8000);
   // a narrow (portrait) screen needs the camera further back to fit the board
   const aspect = view.clientWidth / view.clientHeight;
   for (const v of Object.values(VIEWS)) { const f = Math.max(1, 1.15 / aspect); v[0] *= f; v[1] *= f; v[2] *= f; }
