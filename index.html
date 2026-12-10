@@ -609,6 +609,7 @@ function sandTexture() {
   for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '110,75,40' : '255,235,200'},${rnd() * 0.25})`; g.fillRect(rnd() * 512, rnd() * 512, 1.5, 1.5); }
   return tex(c, 26);
 }
+let sandMat = null;
 { // dunes, flat around the carpet
   const geo = new THREE.PlaneGeometry(150, 150, 240, 240); geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position;
@@ -623,6 +624,7 @@ function sandTexture() {
   geo.computeVertexNormals();
   const sand = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: sandTexture(), color: 0xf0d2a8, roughness: 0.97 }));
   sand.receiveShadow = true; scene.add(sand);
+  sandMat = sand.material;
 }
 
 // Kazakh carpet: red field, blue and gold borders, ram-horn (қошқар мүйіз) medallions
@@ -953,6 +955,27 @@ frame.position.y = 0.0; frame.castShadow = frame.receiveShadow = true; scene.add
 const panel = new THREE.Mesh(new THREE.BoxGeometry(2 * H, TOP, 2 * H),
   new THREE.MeshPhysicalMaterial({ map: darkWood, roughness: 0.62, clearcoat: 0.18, clearcoatRoughness: 0.55, envMapIntensity: 0.6 }));
 panel.position.y = TOP / 2; panel.receiveShadow = true; scene.add(panel);
+
+// Photographed wood and sand (Poly Haven, CC0, textures/): real grain, pores and relief.
+// The drawn textures stay until the photos arrive, and stay for good if they fail to load.
+const texLoader = new THREE.TextureLoader();
+function photoMaps(mat, name, rep, opts = {}) {
+  const load = (kind, srgb) => new Promise(res => texLoader.load(`textures/${name}_${kind}_1k.jpg`, tx => {
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(rep, rep);
+    tx.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (srgb) tx.colorSpace = THREE.SRGBColorSpace;
+    res(tx);
+  }, undefined, () => res(null)));
+  Promise.all([opts.keepMap ? null : load('diff', true), load('nor_gl'), load('rough')]).then(([d, n, r]) => {
+    if (d) { mat.map = d; if (opts.tint !== undefined) mat.color.set(opts.tint); }
+    if (n) { mat.normalMap = n; mat.normalScale.set(opts.normal ?? 1, opts.normal ?? 1); }
+    if (r) { mat.roughnessMap = r; if (opts.rough !== undefined) mat.roughness = opts.rough; }
+    mat.needsUpdate = true;
+  });
+}
+photoMaps(panel.material, 'dark_wood', 1, { normal: 0.6, rough: 0.85 });
+photoMaps(frame.material, 'cherry_veneer', 1.6, { tint: 0xd2913c, normal: 0.8, rough: 0.8 });
+if (sandMat) photoMaps(sandMat, 'aerial_sand', 26, { keepMap: true, normal: 0.9 });
 // the fold of the travel case across the middle
 const fold = new THREE.Mesh(new THREE.BoxGeometry(2 * H, 0.004, 0.018), new THREE.MeshStandardMaterial({ color: 0x120603 }));
 fold.position.set(0, TOP + 0.002, 0); scene.add(fold);
