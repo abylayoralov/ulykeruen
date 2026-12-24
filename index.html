@@ -1395,7 +1395,7 @@ function ship(m) {
 }
 const homeYaw = s => s === 'b' ? Math.PI / 2 : -Math.PI / 2;
 // Sculpted figures (tools/sculpt.py → figures/*.glb): body + legs on hip pivots. The procedural builders above stay as a fallback.
-const ASSET_V = '20261224e';          // bump when figure models change, so browsers fetch the new ones
+const ASSET_V = '20261224f';          // bump when figure models change, so browsers fetch the new ones
 const FIG = {};
 // Figures v2 (uly-ai/v2: build.py, paint2.py, export.py): the author's shapes on a real skeleton, whole stand,
 // painted textures per side and relief baked from his detailed models. Phones get half-size textures.
@@ -2268,7 +2268,7 @@ const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 // A minute-long story told by the game's own figures as living, life-size animals on a separate stage: a caravan on a
 // dune crest at sunrise, hooves in the sand, the leader under the stars, a sandstorm, the ship at sea, a night camp,
 // a city gate at dawn, two caravans meeting; then the board. The soundtrack (intro.ogg) is the clock.
-const CAPS = [[1.75, "Мың жыл бұрын бұл далада бір ғана жол болған.", "Тысячу лет назад через эту степь вела одна-единственная дорога.", 6.49], [9.67, "Оны түйенің табаны салған.", "Её протоптали верблюды.", 13.05], [15.98, "Керуенбасы бағытты жұлдыздан таныған.", "Керуенбасы узнавал путь по звёздам.", 20.38], [22.3, "Құмды дауыл да, қарақшы да керуенді тоқтата алмаған.", "Ни песчаная буря, ни разбойники не могли остановить караван.", 27.72], [30.19, "Жер таусылса, желкен көтерілген.", "Там, где кончалась земля, поднимали парус.", 34.02], [36.51, "Түнде от басында алыс қалалар туралы әңгіме айтылған.", "Ночью у костра рассказывали о далёких городах.", 41.94], [44.4, "Ал таң ата керуеннің алдынан қала қақпасы ашылған.", "А на рассвете перед караваном открывались ворота города.", 49.6], [52.3, "Бүгін жолға екі керуен шығады. Жол біреу.", "Сегодня в путь выходят два каравана. Дорога одна.", 56.88], [59.5, "Сен қайсысын бастайсың?", "Какой поведёшь ты?", 62.35]];
+const CAPS = [[1.75, "Мың жыл бұрын бұл далада бір ғана жол болған.", "Тысячу лет назад через эту степь вела одна-единственная дорога.", 6.48], [9.67, "Оны түйенің табаны салған.", "Её протоптали верблюды.", 13.29], [15.98, "Керуенбасы бағытты жұлдыздан таныған.", "Керуенбасы узнавал путь по звёздам.", 19.93], [22.3, "Құмды дауыл да, қарақшы да керуенді тоқтата алмаған.", "Ни песчаная буря, ни разбойники не могли остановить караван.", 27.29], [30.19, "Жер таусылса, желкен көтерілген.", "Там, где кончалась земля, поднимали парус.", 34.24], [36.51, "Түнде от басында алыс қалалар туралы әңгіме айтылған.", "Ночью у костра рассказывали о далёких городах.", 41.8], [44.4, "Ал таң ата керуеннің алдынан қала қақпасы ашылған.", "А на рассвете перед караваном открывались ворота города.", 49.12], [52.3, "Бүгін жолға екі керуен шығады. Жол біреу.", "Сегодня в путь выходят два каравана. Дорога одна.", 57.55], [59.77, "Сен қайсысын бастайсың?", "Какой поведёшь ты?", 62.35]];
 const SHOT_T = [0, 8.82, 15.13, 21.45, 29.34, 35.66, 43.55, 51.45, 59.34];   // when each scene starts, seconds of the soundtrack
 const TITLE_T = 62.5;
 const introEl = document.getElementById('intro'), capEl = document.getElementById('cap'), cityEl = document.getElementById('cityname');
